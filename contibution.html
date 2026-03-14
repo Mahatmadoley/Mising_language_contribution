@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mising Language Project — Contribute</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1208;
+    --paper: #f5f0e8;
+    --warm: #f0e8d5;
+    --accent: #c4531a;
+    --accent2: #2a6049;
+    --accent3: #4a3580;
+    --muted: #8a7e6e;
+    --border: #d4c9b0;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Syne', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 1000; opacity: 0.5; }
+
+  /* Header */
+  header { border-bottom: 1.5px solid var(--border); padding: 1.2rem 3rem; display: flex; align-items: center; justify-content: space-between; background: var(--paper); }
+  .logo { font-family: 'Instrument Serif', serif; font-size: 1.4rem; letter-spacing: -0.02em; }
+  .logo span { color: var(--accent); font-style: italic; }
+  .badge { font-family: 'DM Mono', monospace; font-size: 0.65rem; background: var(--ink); color: var(--paper); padding: 0.3rem 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* Setup banner */
+  .setup-banner { background: #fff8e6; border-bottom: 1.5px solid #e8c84a; padding: 1.2rem 3rem; }
+  .setup-banner.hidden { display: none; }
+  .setup-banner-inner { max-width: 820px; margin: 0 auto; display: flex; gap: 1rem; align-items: flex-start; }
+  .setup-icon { font-size: 1.1rem; margin-top: 2px; flex-shrink: 0; }
+  .setup-banner p { font-size: 0.8rem; line-height: 1.65; color: #7a5a00; }
+  .setup-banner a { color: var(--accent); text-decoration: underline; }
+  .setup-banner strong { font-weight: 700; }
+  .setup-url-row { display: flex; gap: 0.6rem; margin-top: 0.7rem; align-items: center; flex-wrap: wrap; }
+  .setup-url-row input { font-family: 'DM Mono', monospace; font-size: 0.76rem; padding: 0.42rem 0.8rem; border: 1.5px solid #e8c84a; background: white; color: var(--ink); outline: none; flex: 1; min-width: 260px; }
+  .setup-url-row input:focus { border-color: var(--accent); }
+  .btn-save { font-family: 'Syne', sans-serif; font-size: 0.7rem; font-weight: 700; padding: 0.42rem 1rem; background: var(--ink); color: var(--paper); border: none; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+  .btn-save:hover { background: var(--accent); }
+  details summary { cursor: pointer; font-size: 0.76rem; color: var(--accent2); font-weight: 700; margin-top: 0.6rem; }
+  pre.script-pre { background: #1a1208; color: #f0e8d5; font-size: 0.66rem; padding: 1rem; margin-top: 0.5rem; overflow-x: auto; white-space: pre-wrap; line-height: 1.5; border-radius: 2px; max-height: 260px; overflow-y: auto; }
+
+  /* Hero */
+  .hero { padding: 4rem 3rem 2.5rem; max-width: 800px; margin: 0 auto; text-align: center; }
+  .hero-tag { font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; margin-bottom: 1.2rem; }
+  .hero h1 { font-family: 'Instrument Serif', serif; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 1rem; }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero p { font-size: 0.94rem; color: var(--muted); line-height: 1.7; max-width: 500px; margin: 0 auto 2.5rem; }
+
+  /* Steps */
+  .steps-bar { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 2.5rem; }
+  .step-dot { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--muted); transition: all 0.3s; background: var(--paper); position: relative; z-index: 1; }
+  .step-dot.active { border-color: var(--accent); background: var(--accent); color: white; }
+  .step-dot.done { border-color: var(--accent2); background: var(--accent2); color: white; }
+  .step-line { width: 40px; height: 1.5px; background: var(--border); }
+  .step-line.done { background: var(--accent2); }
+
+  /* Form shell */
+  .form-shell { max-width: 720px; margin: 0 auto; padding: 0 3rem 4rem; }
+  .screen { display: none; animation: fadeIn 0.35s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards */
+  .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+  .data-card { border: 1.5px solid var(--border); padding: 1.4rem; cursor: pointer; transition: all 0.22s; background: var(--paper); position: relative; overflow: hidden; }
+  .data-card::before { content: ''; position: absolute; inset: 0; background: var(--warm); opacity: 0; transition: opacity 0.22s; }
+  .data-card:hover::before { opacity: 1; }
+  .data-card.selected { border-color: var(--accent); background: var(--warm); }
+  .data-card.selected::after { content: '✓'; position: absolute; top: 0.7rem; right: 0.7rem; width: 20px; height: 20px; background: var(--accent); color: white; border-radius: 50%; font-size: 0.62rem; display: flex; align-items: center; justify-content: center; }
+  .data-card > * { position: relative; }
+  .card-num { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+  .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.35rem; line-height: 1.2; }
+  .card-desc { font-size: 0.76rem; color: var(--muted); line-height: 1.5; }
+  .card-color-1 { border-left: 3px solid var(--accent); }
+  .card-color-2 { border-left: 3px solid var(--accent2); }
+  .card-color-3 { border-left: 3px solid var(--accent3); }
+  .card-color-4 { border-left: 3px solid #b07a20; }
+
+  /* Fields */
+  .field-group { margin-bottom: 1.6rem; }
+  .field-label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); margin-bottom: 0.4rem; }
+  .field-sub { font-size: 0.73rem; color: var(--muted); margin-bottom: 0.5rem; }
+  input[type="text"], textarea, select { width: 100%; font-family: 'DM Mono', monospace; font-size: 0.84rem; padding: 0.7rem 1rem; border: 1.5px solid var(--border); background: white; color: var(--ink); outline: none; transition: border-color 0.2s; resize: vertical; }
+  input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  textarea { min-height: 88px; }
+  .pair-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; position: relative; }
+  .pair-row-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.25rem; }
+  .add-pair-btn { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--accent); background: none; border: 1.5px dashed var(--accent); padding: 0.55rem 1.1rem; cursor: pointer; transition: background 0.2s; width: 100%; margin-bottom: 1.4rem; }
+  .add-pair-btn:hover { background: var(--warm); }
+  .remove-btn { position: absolute; right: -26px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 4px; transition: color 0.2s; }
+  .remove-btn:hover { color: var(--accent); }
+  .contrib-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .data-section { border: 1.5px solid var(--border); padding: 1.4rem; margin-bottom: 1.1rem; background: white; }
+  .data-section-title { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.9rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); }
+  .ds-1 .data-section-title { color: var(--accent); }
+  .ds-2 .data-section-title { color: var(--accent2); }
+  .ds-3 .data-section-title { color: var(--accent3); }
+  .ds-4 .data-section-title { color: #7a5515; }
+
+  /* Buttons */
+  .btn-primary { font-family: 'Syne', sans-serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.05em; padding: 0.85rem 2.2rem; background: var(--ink); color: var(--paper); border: none; cursor: pointer; transition: background 0.2s; text-transform: uppercase; }
+  .btn-primary:hover { background: var(--accent); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-secondary { font-family: 'Syne', sans-serif; font-size: 0.78rem; font-weight: 600; padding: 0.85rem 1.8rem; background: transparent; color: var(--muted); border: 1.5px solid var(--border); cursor: pointer; transition: all 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
+  .btn-secondary:hover { border-color: var(--ink); color: var(--ink); }
+  .btn-row { display: flex; gap: 1rem; margin-top: 2rem; align-items: center; }
+  .section-heading { font-family: 'Instrument Serif', serif; font-size: 1.55rem; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+  .section-sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 2rem; line-height: 1.6; }
+
+  /* Summary */
+  .summary-box { border: 1.5px solid var(--border); padding: 1.4rem; background: var(--warm); margin-bottom: 1rem; }
+  .summary-box h3 { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.7rem; }
+  .summary-item { font-family: 'DM Mono', monospace; font-size: 0.78rem; padding: 0.35rem 0; border-bottom: 1px solid var(--border); display: flex; gap: 1rem; }
+  .summary-item:last-child { border-bottom: none; }
+  .summary-key { color: var(--muted); min-width: 110px; flex-shrink: 0; }
+  .submitting-msg { font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--muted); margin-left: 0.5rem; display: none; }
+  .submitting-msg.show { display: inline; }
+
+  /* Success */
+  .success-screen { text-align: center; padding: 3rem 0; }
+  .success-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--accent2); color: white; font-size: 1.4rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.4rem; }
+
+  /* ══ DOWNLOAD SECTION ══ */
+  .download-section { background: var(--ink); color: var(--paper); padding: 4.5rem 3rem; margin-top: 1rem; }
+  .dl-inner { max-width: 720px; margin: 0 auto; }
+  .dl-tag { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; margin-bottom: 1rem; }
+  .dl-heading { font-family: 'Instrument Serif', serif; font-size: clamp(1.8rem, 3.5vw, 2.6rem); letter-spacing: -0.02em; margin-bottom: 0.6rem; }
+  .dl-sub { font-size: 0.84rem; color: #9a8e80; line-height: 1.65; margin-bottom: 2.5rem; max-width: 480px; }
+  .dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.4rem; }
+  .dl-card { border: 1.5px solid rgba(255,255,255,0.1); padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: 0.45rem; transition: border-color 0.22s, background 0.22s; }
+  .dl-card:hover { border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.04); }
+  .dl-card-type { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; }
+  .dl-card-title { font-size: 0.9rem; font-weight: 700; color: var(--paper); line-height: 1.2; }
+  .dl-card-desc { font-size: 0.74rem; color: #7a6e62; line-height: 1.4; }
+  .dl-card-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 0.5rem; }
+  .dl-card-count { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: #6a5e52; }
+  .dl-card-btn { font-family: 'Syne', sans-serif; font-size: 0.7rem; font-weight: 700; padding: 0.45rem 1rem; background: transparent; border: 1.5px solid rgba(255,255,255,0.22); color: var(--paper); cursor: pointer; transition: all 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
+  .dl-card-btn:hover { background: var(--accent); border-color: var(--accent); }
+  .dl-card-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .dl-divider { height: 1px; background: rgba(255,255,255,0.08); margin: 1.4rem 0; }
+  .dl-all-wrap { display: flex; flex-direction: column; align-items: stretch; gap: 0.6rem; }
+  .dl-all-btn { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; padding: 1.1rem 2rem; background: var(--accent); color: white; border: none; cursor: pointer; transition: opacity 0.2s; text-transform: uppercase; letter-spacing: 0.06em; width: 100%; }
+  .dl-all-btn:hover { opacity: 0.86; }
+  .dl-all-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .dl-note { font-family: 'DM Mono', monospace; font-size: 0.66rem; color: #5a4e44; text-align: center; }
+
+  /* ══ ADMIN PANEL ══ */
+  .admin-toggle { position: fixed; bottom: 1.5rem; right: 1.5rem; font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; background: var(--ink); color: var(--paper); border: none; padding: 0.6rem 1rem; cursor: pointer; transition: background 0.2s; z-index: 999; }
+  .admin-toggle:hover { background: var(--accent2); }
+  .admin-panel { display: none; position: fixed; inset: 0; background: rgba(26,18,8,0.72); z-index: 1001; align-items: flex-end; justify-content: center; }
+  .admin-panel.open { display: flex; }
+  .admin-inner { background: var(--paper); width: 100%; max-height: 80vh; overflow-y: auto; padding: 2rem 3rem; border-top: 3px solid var(--accent2); }
+  .admin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.4rem; }
+  .admin-title { font-family: 'Instrument Serif', serif; font-size: 1.4rem; }
+  .admin-close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted); }
+  .stats-row { display: flex; gap: 2rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .stat-box { text-align: center; }
+  .stat-num { font-family: 'Instrument Serif', serif; font-size: 2rem; color: var(--accent); }
+  .stat-label { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .admin-type-section { margin-bottom: 1.5rem; border: 1.5px solid var(--border); padding: 1rem; }
+  .admin-type-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+  .admin-type-header code { font-family: 'DM Mono', monospace; font-size: 0.67rem; background: var(--warm); padding: 0.1rem 0.4rem; border: 1px solid var(--border); }
+  .type-badge { font-size: 0.6rem; padding: 0.15rem 0.42rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+  .type-1 { background: #fde8df; color: var(--accent); }
+  .type-2 { background: #dff0e8; color: var(--accent2); }
+  .type-3 { background: #ece8f5; color: var(--accent3); }
+  .type-4 { background: #f5edd8; color: #7a5515; }
+  .btn-csv { font-family: 'Syne', sans-serif; font-size: 0.72rem; font-weight: 700; padding: 0.5rem 1.1rem; background: var(--accent2); color: white; border: none; cursor: pointer; transition: opacity 0.2s; text-transform: uppercase; letter-spacing: 0.05em; }
+  .btn-csv:hover { opacity: 0.84; }
+  .btn-clear { font-family: 'Syne', sans-serif; font-size: 0.72rem; font-weight: 700; padding: 0.5rem 1.1rem; background: transparent; color: var(--accent); border: 1.5px solid var(--accent); cursor: pointer; transition: background 0.2s; text-transform: uppercase; letter-spacing: 0.05em; margin-left: 0.6rem; }
+  .btn-clear:hover { background: #fde8df; }
+  .sheet-link { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--accent2); text-decoration: underline; word-break: break-all; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 5rem; right: 1.5rem; background: var(--accent2); color: white; font-family: 'DM Mono', monospace; font-size: 0.73rem; padding: 0.65rem 1.1rem; z-index: 1010; opacity: 0; transform: translateY(8px); transition: all 0.28s; pointer-events: none; max-width: 280px; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.error { background: var(--accent); }
+
+  @media (max-width: 640px) {
+    header, .setup-banner { padding: 1rem 1.5rem; }
+    .hero { padding: 2.5rem 1.5rem 2rem; }
+    .form-shell { padding: 0 1.5rem 3rem; }
+    .data-grid, .contrib-grid, .pair-row, .dl-grid { grid-template-columns: 1fr; }
+    .remove-btn { display: none; }
+    .admin-inner { padding: 1.5rem; }
+    .download-section { padding: 3rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ SETUP BANNER ══════════════════════════════════════════════════════════ -->
+<div class="setup-banner" id="setupBanner">
+  <div class="setup-banner-inner">
+    <div class="setup-icon">⚙</div>
+    <div style="flex:1">
+      <p><strong>Admin: connect this site to Google Sheets in 3 steps.</strong></p>
+      <p style="margin-top:0.4rem">
+        <strong>1.</strong> Create a new Google Spreadsheet named <em>Mising Language Data</em>.<br>
+        <strong>2.</strong> In the spreadsheet go to <strong>Extensions → Apps Script</strong>, paste the script below, then <strong>Deploy → New deployment → Web app</strong>. Set "Who has access" to <em>Anyone</em>. Copy the Web App URL.<br>
+        <strong>3.</strong> Paste that URL below and click Save.
+      </p>
+      <details>
+        <summary>Show Apps Script code to paste ▾</summary>
+        <pre class="script-pre" id="scriptCode"></pre>
+      </details>
+      <div class="setup-url-row">
+        <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/…/exec">
+        <button class="btn-save" onclick="saveScriptUrl()">Save &amp; connect</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HEADER ════════════════════════════════════════════════════════════════ -->
+<header>
+  <div class="logo">Mising <span>Language</span> Project</div>
+  <div class="badge">Community Data Collection</div>
+</header>
+
+<!-- ══ HERO ══════════════════════════════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-tag">Open Contribution Platform</div>
+  <h1>Help preserve the<br><em>Mising language</em></h1>
+  <p>Every sentence you contribute helps build the first Mising–English translation model. Your knowledge is invaluable.</p>
+  <div class="steps-bar" id="stepsBar">
+    <div class="step-dot active" id="dot1">1</div><div class="step-line" id="line1"></div>
+    <div class="step-dot" id="dot2">2</div><div class="step-line" id="line2"></div>
+    <div class="step-dot" id="dot3">3</div><div class="step-line" id="line3"></div>
+    <div class="step-dot" id="dot4">4</div>
+  </div>
+</div>
+
+<!-- ══ FORM ═══════════════════════════════════════════════════════════════════ -->
+<div class="form-shell">
+
+  <!-- Screen 1 -->
+  <div class="screen active" id="screen1">
+    <div class="section-heading">What will you contribute?</div>
+    <div class="section-sub">Select one or more data types. You can add entries for each type on the next screens.</div>
+    <div class="data-grid">
+      <div class="data-card card-color-1" data-type="1" onclick="toggleType(this)">
+        <div class="card-num">01</div><div class="card-title">Parallel Sentences</div>
+        <div class="card-desc">A Mising sentence paired with its English translation</div>
+      </div>
+      <div class="data-card card-color-2" data-type="2" onclick="toggleType(this)">
+        <div class="card-num">02</div><div class="card-title">Monolingual Text</div>
+        <div class="card-desc">Mising-only paragraphs, stories, or passages</div>
+      </div>
+      <div class="data-card card-color-3" data-type="3" onclick="toggleType(this)">
+        <div class="card-num">03</div><div class="card-title">Dictionary Entry</div>
+        <div class="card-desc">Mising word with its English meaning</div>
+      </div>
+      <div class="data-card card-color-4" data-type="4" onclick="toggleType(this)">
+        <div class="card-num">04</div><div class="card-title">Script / Phonology</div>
+        <div class="card-desc">Romanization, pronunciation, or script notes</div>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn-primary" onclick="goToScreen2()">Continue →</button></div>
+  </div>
+
+  <!-- Screen 2 -->
+  <div class="screen" id="screen2">
+    <div class="section-heading">About you</div>
+    <div class="section-sub">Help us credit your contribution. Name is required, everything else is optional.</div>
+    <div class="contrib-grid">
+      <div class="field-group"><label class="field-label">Your name *</label><input type="text" id="contrib-name" placeholder="e.g. Pabitra Pegu"></div>
+      <div class="field-group"><label class="field-label">Email (optional)</label><input type="text" id="contrib-email" placeholder="e.g. p.pegu@email.com"></div>
+    </div>
+    <div class="field-group"><label class="field-label">Affiliation (optional)</label><div class="field-sub">University, organisation, or "Native speaker"</div><input type="text" id="contrib-affil" placeholder="e.g. Dibrugarh University"></div>
+    <div class="field-group"><label class="field-label">Mising fluency level</label>
+      <select id="contrib-fluency"><option value="">Select…</option><option>Native speaker</option><option>Heritage speaker</option><option>Learner / student</option><option>Researcher</option><option>Prefer not to say</option></select>
+    </div>
+    <div class="btn-row"><button class="btn-secondary" onclick="goToScreen(1)">← Back</button><button class="btn-primary" onclick="goToScreen3()">Continue →</button></div>
+  </div>
+
+  <!-- Screen 3 -->
+  <div class="screen" id="screen3">
+    <div class="section-heading">Add your data</div>
+    <div class="section-sub">Fill in the forms below for each type you selected.</div>
+    <div id="dataSections"></div>
+    <div class="btn-row"><button class="btn-secondary" onclick="goToScreen(2)">← Back</button><button class="btn-primary" onclick="goToScreen4()">Review →</button></div>
+  </div>
+
+  <!-- Screen 4 -->
+  <div class="screen" id="screen4">
+    <div class="section-heading">Review your contribution</div>
+    <div class="section-sub">Check everything looks right before submitting.</div>
+    <div id="reviewContent"></div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToScreen(3)">← Edit</button>
+      <button class="btn-primary" id="submitBtn" onclick="submitData()">Submit to Google Sheets →</button>
+      <span class="submitting-msg" id="submittingMsg">Saving to Google Sheets…</span>
+    </div>
+  </div>
+
+  <!-- Screen 5 -->
+  <div class="screen" id="screen5">
+    <div class="success-screen">
+      <div class="success-icon">✓</div>
+      <div class="section-heading">Thank you!</div>
+      <p style="color:var(--muted);margin:0.8rem 0 2rem;line-height:1.7">Your contribution has been saved directly to Google Sheets. Every entry makes the Mising language dataset richer.</p>
+      <button class="btn-primary" onclick="startOver()">Contribute more →</button>
+    </div>
+  </div>
+
+</div><!-- /form-shell -->
+
+<!-- ══ DOWNLOAD SECTION ═══════════════════════════════════════════════════════ -->
+<div class="download-section">
+  <div class="dl-inner">
+    <div class="dl-tag">Open Dataset</div>
+    <div class="dl-heading">Download the data</div>
+    <div class="dl-sub">All contributed data is freely available as clean CSV files, each containing only its specific data type — ready for model training.</div>
+
+    <div class="dl-grid" id="dlGrid">
+      <!-- Injected by JS -->
+    </div>
+
+    <div class="dl-divider"></div>
+
+    <div class="dl-all-wrap">
+      <button class="dl-all-btn" id="dlAllBtn" onclick="downloadAllSheets()">
+        Download all 4 datasets — one click
+      </button>
+      <div class="dl-note" id="dlNote">Each file downloads directly from Google Sheets, always up to date.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADMIN PANEL ════════════════════════════════════════════════════════════ -->
+<button class="admin-toggle" onclick="openAdmin()">Admin</button>
+
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-inner">
+    <div class="admin-header">
+      <div class="admin-title">Admin panel</div>
+      <button class="admin-close" onclick="closeAdmin()">×</button>
+    </div>
+
+    <div id="sheetLinkRow" style="margin-bottom:1rem;font-size:0.78rem;line-height:1.5"></div>
+    <div class="stats-row" id="adminStats"><div class="stat-box"><div class="stat-num">—</div><div class="stat-label">Not loaded</div></div></div>
+    <div id="adminTableWrap"><p style="font-family:'DM Mono',monospace;font-size:0.78rem;color:var(--muted)">Open admin to load live data from Google Sheets.</p></div>
+
+    <div style="display:flex;align-items:center;margin-top:1.2rem;flex-wrap:wrap;gap:0.6rem">
+      <button class="btn-csv" onclick="downloadAllSheets()">Download all CSVs</button>
+      <button class="btn-clear" onclick="clearAllSheets()">Clear all sheet data</button>
+    </div>
+
+    <div style="margin-top:1.4rem;padding-top:1rem;border-top:1px solid var(--border)">
+      <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem;color:var(--muted)">Apps Script URL</div>
+      <div class="setup-url-row" style="margin:0">
+        <input type="text" id="adminScriptUrl" placeholder="https://script.google.com/macros/s/…/exec" style="font-size:0.74rem">
+        <button class="btn-save" onclick="saveScriptUrlFromAdmin()">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Apps Script code ──────────────────────────────────────────────────────────
+document.getElementById('scriptCode').textContent = `const SHEETS = {
+  1: 'parallel_sentences',
+  2: 'monolingual_mising',
+  3: 'dictionary_lexicon',
+  4: 'phonology_script'
+};
+const HEADERS = {
+  1: ['timestamp','mising_text','english_text','contributor','email','affiliation','fluency'],
+  2: ['timestamp','mising_text','source','contributor','email','affiliation','fluency'],
+  3: ['timestamp','mising_word','english_meaning','contributor','email','affiliation','fluency'],
+  4: ['timestamp','mising_word','romanization','script_notes','contributor','email','affiliation','fluency']
+};
+
+function doPost(e) {
+  try {
+    const p = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const name = SHEETS[p.type];
+    let sheet = ss.getSheetByName(name);
+    if (!sheet) { sheet = ss.insertSheet(name); sheet.appendRow(HEADERS[p.type]); }
+    sheet.appendRow(p.row);
+    return resp({ status: 'ok' });
+  } catch(err) { return resp({ status: 'error', message: err.toString() }); }
+}
+
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const action = e.parameter.action;
+    if (action === 'counts') {
+      const counts = {};
+      Object.keys(SHEETS).forEach(k => {
+        const s = ss.getSheetByName(SHEETS[k]);
+        counts[k] = s ? Math.max(0, s.getLastRow() - 1) : 0;
+      });
+      return resp({ status: 'ok', counts });
+    }
+    if (action === 'download') {
+      const s = ss.getSheetByName(SHEETS[e.parameter.type]);
+      return resp({ status: 'ok', rows: s ? s.getDataRange().getValues() : [] });
+    }
+    if (action === 'clear') {
+      const s = ss.getSheetByName(SHEETS[e.parameter.type]);
+      if (s) { const h = s.getRange(1,1,1,s.getLastColumn()).getValues()[0]; s.clearContents(); s.appendRow(h); }
+      return resp({ status: 'ok' });
+    }
+  } catch(err) { return resp({ status: 'error', message: err.toString() }); }
+}
+
+function resp(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`.trim();
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+const URL_KEY = 'mising_script_url';
+const TYPE_INFO = {
+  1: { label: 'Parallel sentences', color: 'type-1', file: 'parallel_sentences.csv', accentHex: '#c4531a' },
+  2: { label: 'Monolingual text',   color: 'type-2', file: 'monolingual_mising.csv',  accentHex: '#2a6049' },
+  3: { label: 'Dictionary entry',   color: 'type-3', file: 'dictionary_lexicon.csv',  accentHex: '#4a3580' },
+  4: { label: 'Script / phonology', color: 'type-4', file: 'phonology_script.csv',    accentHex: '#b07a20' },
+};
+const DL_DESC = {
+  1: 'Mising + English pairs for NMT training',
+  2: 'Mising-only texts for LM pre-training',
+  3: 'Word-level Mising ↔ English mappings',
+  4: 'Romanization &amp; script notes for tokenizer',
+};
+const SHEET_TABS = { 1:'parallel_sentences', 2:'monolingual_mising', 3:'dictionary_lexicon', 4:'phonology_script' };
+
+function getUrl() { return localStorage.getItem(URL_KEY) || ''; }
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const url = getUrl();
+  if (url) {
+    document.getElementById('setupBanner').classList.add('hidden');
+    document.getElementById('scriptUrlInput').value = url;
+    document.getElementById('adminScriptUrl').value = url;
+    loadCounts();
+  } else {
+    renderDlCards({});
+  }
+});
+
+// ── Script URL save ───────────────────────────────────────────────────────────
+function saveScriptUrl() {
+  const url = document.getElementById('scriptUrlInput').value.trim();
+  if (!url.startsWith('https://script.google.com')) { showToast('Paste a valid Apps Script URL', true); return; }
+  localStorage.setItem(URL_KEY, url);
+  document.getElementById('setupBanner').classList.add('hidden');
+  document.getElementById('adminScriptUrl').value = url;
+  showToast('Connected to Google Sheets!');
+  loadCounts();
+}
+function saveScriptUrlFromAdmin() {
+  const url = document.getElementById('adminScriptUrl').value.trim();
+  if (!url.startsWith('https://script.google.com')) { showToast('Paste a valid Apps Script URL', true); return; }
+  localStorage.setItem(URL_KEY, url);
+  document.getElementById('scriptUrlInput').value = url;
+  document.getElementById('setupBanner').classList.add('hidden');
+  showToast('URL updated!');
+  loadCounts();
+}
+
+// ── Steps ─────────────────────────────────────────────────────────────────────
+let selectedTypes = [], pairCount = 0, dictCount = 0;
+
+function updateSteps(n) {
+  for (let i = 1; i <= 4; i++) {
+    const d = document.getElementById('dot'+i);
+    d.className = 'step-dot' + (i < n ? ' done' : i === n ? ' active' : '');
+    if (i < 4) document.getElementById('line'+i).className = 'step-line' + (i < n ? ' done' : '');
+  }
+}
+function showScreen(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen'+n).classList.add('active');
+  updateSteps(Math.min(n,4));
+}
+function goToScreen(n) { showScreen(n); }
+
+function toggleType(card) {
+  const t = parseInt(card.dataset.type);
+  card.classList.toggle('selected');
+  selectedTypes = card.classList.contains('selected') ? [...new Set([...selectedTypes,t])] : selectedTypes.filter(x=>x!==t);
+}
+function goToScreen2() {
+  if (!selectedTypes.length) { showToast('Select at least one data type', true); return; }
+  showScreen(2);
+}
+function goToScreen3() {
+  if (!document.getElementById('contrib-name').value.trim()) { showToast('Please enter your name', true); return; }
+  buildDataSections(); showScreen(3);
+}
+
+// ── Data sections ─────────────────────────────────────────────────────────────
+function buildDataSections() {
+  const c = document.getElementById('dataSections'); c.innerHTML = ''; pairCount = 0; dictCount = 0;
+  selectedTypes.sort().forEach(type => {
+    const div = document.createElement('div');
+    div.className = 'data-section ds-'+type; div.id = 'ds-'+type;
+    const titles = ['Parallel Sentences','Monolingual Text','Dictionary Entries','Script / Phonology Notes'];
+    div.innerHTML = '<div class="data-section-title">'+titles[type-1]+'</div>';
+    if (type===1) {
+      div.innerHTML += `<div id="pairs-wrap"><div class="pair-row" style="margin-bottom:0.2rem"><div class="pair-row-label">Mising</div><div class="pair-row-label">English</div></div><div id="pairs-list"></div></div><button class="add-pair-btn" onclick="addPair()">+ Add another pair</button>`;
+      c.appendChild(div); addPair();
+    } else if (type===2) {
+      div.innerHTML += `<div class="field-group"><label class="field-label">Mising text</label><div class="field-sub">Paste or type any Mising-language passage, story, or article.</div><textarea id="mono-text" placeholder="Type or paste Mising text here…" style="min-height:130px"></textarea></div><div class="field-group"><label class="field-label">Source (optional)</label><input type="text" id="mono-source" placeholder="e.g. Oral tradition, Mising Agom Kebang, personal writing"></div>`;
+      c.appendChild(div);
+    } else if (type===3) {
+      div.innerHTML += `<div id="dict-list"></div><button class="add-pair-btn" onclick="addDictEntry()">+ Add another word</button>`;
+      c.appendChild(div); addDictEntry();
+    } else if (type===4) {
+      div.innerHTML += `<div class="field-group"><label class="field-label">Mising word / phrase</label><input type="text" id="phon-word" placeholder="e.g. āpong"></div><div class="field-group"><label class="field-label">Romanization / pronunciation</label><input type="text" id="phon-roman" placeholder="e.g. /aː.pɔŋ/ — fermented rice beer"></div><div class="field-group"><label class="field-label">Script notes (optional)</label><textarea id="phon-notes" placeholder="Notes on script, tone, dialect variant…" style="min-height:70px"></textarea></div>`;
+      c.appendChild(div);
+    }
+  });
+}
+function addPair() {
+  const id = ++pairCount;
+  const row = document.createElement('div'); row.className='pair-row'; row.id='pair-'+id; row.style.position='relative';
+  row.innerHTML=`<div><textarea class="mising-col" data-id="${id}" placeholder="Mising sentence…" style="min-height:58px;resize:vertical"></textarea></div><div><textarea class="english-col" data-id="${id}" placeholder="English translation…" style="min-height:58px;resize:vertical"></textarea></div><button class="remove-btn" onclick="removePair(${id})">×</button>`;
+  document.getElementById('pairs-list').appendChild(row);
+}
+function removePair(id) { if (document.querySelectorAll('.pair-row').length>1) document.getElementById('pair-'+id).remove(); }
+function addDictEntry() {
+  const id = ++dictCount;
+  const row = document.createElement('div'); row.className='pair-row'; row.id='dict-'+id; row.style.position='relative';
+  row.innerHTML=`<div><div class="pair-row-label">Mising word</div><input type="text" class="dict-word" data-id="${id}" placeholder="e.g. āpong"></div><div><div class="pair-row-label">English meaning</div><input type="text" class="dict-meaning" data-id="${id}" placeholder="e.g. fermented rice beer"></div><button class="remove-btn" onclick="removeDictEntry(${id})">×</button>`;
+  document.getElementById('dict-list').appendChild(row);
+}
+function removeDictEntry(id) { if (document.querySelectorAll('.pair-row').length>1) document.getElementById('dict-'+id).remove(); }
+
+// ── Review ────────────────────────────────────────────────────────────────────
+function goToScreen4() {
+  const rev = buildReviewData(); if (!rev) return;
+  const c = document.getElementById('reviewContent'); c.innerHTML='';
+  const cb = document.createElement('div'); cb.className='summary-box'; cb.innerHTML='<h3>Contributor</h3>';
+  [['Name',document.getElementById('contrib-name').value],['Email',document.getElementById('contrib-email').value||'—'],['Affiliation',document.getElementById('contrib-affil').value||'—'],['Fluency',document.getElementById('contrib-fluency').value||'—']]
+    .forEach(([k,v])=>cb.innerHTML+=`<div class="summary-item"><span class="summary-key">${k}</span><span>${v}</span></div>`);
+  c.appendChild(cb);
+  rev.forEach(item=>{
+    const b=document.createElement('div'); b.className='summary-box'; b.innerHTML='<h3>'+TYPE_INFO[item.type].label+' — '+item.count+' item(s)</h3>';
+    item.preview.forEach(p=>b.innerHTML+=`<div class="summary-item"><span class="summary-key">${p.k}</span><span>${p.v}</span></div>`);
+    c.appendChild(b);
+  });
+  showScreen(4);
+}
+function buildReviewData() {
+  const result=[];
+  for (const type of selectedTypes) {
+    if (type===1) {
+      const pairs=[];
+      document.querySelectorAll('.mising-col').forEach(el=>{
+        const m=el.value.trim(), eng=document.querySelector(`.english-col[data-id="${el.dataset.id}"]`).value.trim();
+        if(m&&eng) pairs.push({mising:m,english:eng});
+      });
+      if(!pairs.length){showToast('Add at least one complete sentence pair',true);return null;}
+      result.push({type:1,count:pairs.length,data:pairs,preview:pairs.slice(0,2).map(p=>({k:p.mising.slice(0,28)+'…',v:p.english.slice(0,28)+'…'}))});
+    } else if (type===2) {
+      const text=document.getElementById('mono-text').value.trim(), source=document.getElementById('mono-source').value.trim();
+      if(!text){showToast('Please enter some Mising text',true);return null;}
+      result.push({type:2,count:1,data:[{text,source}],preview:[{k:'Preview',v:text.slice(0,55)+'…'},{k:'Source',v:source||'—'}]});
+    } else if (type===3) {
+      const entries=[];
+      document.querySelectorAll('.dict-word').forEach(el=>{
+        const w=el.value.trim(),m=document.querySelector(`.dict-meaning[data-id="${el.dataset.id}"]`).value.trim();
+        if(w&&m) entries.push({word:w,meaning:m});
+      });
+      if(!entries.length){showToast('Add at least one complete dictionary entry',true);return null;}
+      result.push({type:3,count:entries.length,data:entries,preview:entries.slice(0,2).map(e=>({k:e.word,v:e.meaning}))});
+    } else if (type===4) {
+      const word=document.getElementById('phon-word').value.trim(),roman=document.getElementById('phon-roman').value.trim(),notes=document.getElementById('phon-notes').value.trim();
+      if(!word||!roman){showToast('Please fill in the word and romanization',true);return null;}
+      result.push({type:4,count:1,data:[{word,roman,notes}],preview:[{k:'Word',v:word},{k:'Romanization',v:roman}]});
+    }
+  }
+  window._reviewData=result; return result;
+}
+
+// ── Submit → Google Sheets ────────────────────────────────────────────────────
+const ROW_BUILDERS = {
+  1: (d,c,ts) => [ts, d.mising, d.english, c.name, c.email, c.affil, c.fluency],
+  2: (d,c,ts) => [ts, d.text, d.source||'', c.name, c.email, c.affil, c.fluency],
+  3: (d,c,ts) => [ts, d.word, d.meaning, c.name, c.email, c.affil, c.fluency],
+  4: (d,c,ts) => [ts, d.word, d.roman, d.notes||'', c.name, c.email, c.affil, c.fluency],
+};
+
+async function submitData() {
+  const rev = window._reviewData; if (!rev) return;
+  const scriptUrl = getUrl();
+  if (!scriptUrl) { showToast('Apps Script URL not configured — see setup at the top', true); return; }
+
+  const ts = new Date().toISOString();
+  const contrib = { name: document.getElementById('contrib-name').value.trim(), email: document.getElementById('contrib-email').value.trim(), affil: document.getElementById('contrib-affil').value.trim(), fluency: document.getElementById('contrib-fluency').value };
+
+  const btn = document.getElementById('submitBtn'), msg = document.getElementById('submittingMsg');
+  btn.disabled = true; msg.classList.add('show');
+  try {
+    const sends = [];
+    rev.forEach(item => item.data.forEach(d => {
+      sends.push(fetch(scriptUrl, { method:'POST', body: JSON.stringify({ type: item.type, row: ROW_BUILDERS[item.type](d,contrib,ts) }) }));
+    }));
+    await Promise.all(sends);
+    showScreen(5);
+    loadCounts();
+  } catch(err) {
+    showToast('Network error — please try again', true); console.error(err);
+  } finally { btn.disabled=false; msg.classList.remove('show'); }
+}
+
+function startOver() {
+  selectedTypes=[]; pairCount=0; dictCount=0;
+  document.querySelectorAll('.data-card').forEach(c=>c.classList.remove('selected'));
+  ['contrib-name','contrib-email','contrib-affil'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('contrib-fluency').value='';
+  showScreen(1);
+}
+
+// ── Counts & Download cards ───────────────────────────────────────────────────
+async function loadCounts() {
+  const url = getUrl(); if (!url) { renderDlCards({}); return; }
+  try {
+    const res = await fetch(url+'?action=counts');
+    const json = await res.json();
+    if (json.status==='ok') renderDlCards(json.counts);
+  } catch { renderDlCards({}); }
+}
+
+function renderDlCards(counts) {
+  const connected = !!getUrl();
+  document.getElementById('dlGrid').innerHTML = [1,2,3,4].map(t => {
+    const info = TYPE_INFO[t];
+    const n = counts[t] !== undefined ? counts[t] : null;
+    return `<div class="dl-card">
+      <div class="dl-card-type" style="color:${info.accentHex}">${info.label}</div>
+      <div class="dl-card-title">${info.file.replace('.csv','')}</div>
+      <div class="dl-card-desc">${DL_DESC[t]}</div>
+      <div class="dl-card-meta">
+        <div class="dl-card-count">${n !== null ? n+' entries' : connected ? '…' : 'not connected'}</div>
+        <button class="dl-card-btn" onclick="downloadSheet(${t})" ${!connected?'disabled':''}>CSV ↓</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  const allBtn = document.getElementById('dlAllBtn');
+  const note = document.getElementById('dlNote');
+  allBtn.disabled = !connected;
+  note.textContent = connected
+    ? 'Each file downloads directly from Google Sheets — always the latest data.'
+    : 'Admin: configure the Apps Script URL at the top of this page to enable downloads.';
+}
+
+// ── Download helpers ──────────────────────────────────────────────────────────
+async function downloadSheet(type) {
+  const url = getUrl(); if (!url) { showToast('Script URL not configured', true); return; }
+  showToast('Fetching from Google Sheets…');
+  try {
+    const res = await fetch(url+'?action=download&type='+type);
+    const json = await res.json();
+    if (!json.rows || json.rows.length===0) { showToast('No data in this sheet yet'); return; }
+    const csv = json.rows.map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n');
+    triggerDownload(csv, TYPE_INFO[type].file.replace('.csv','_'+new Date().toISOString().slice(0,10)+'.csv'));
+    showToast('Downloaded '+TYPE_INFO[type].file);
+  } catch { showToast('Download failed — check network', true); }
+}
+async function downloadAllSheets() {
+  const url = getUrl(); if (!url) { showToast('Script URL not configured', true); return; }
+  showToast('Preparing 4 downloads…');
+  for (let t=1; t<=4; t++) { await new Promise(r=>setTimeout(r, t*420)); await downloadSheet(t); }
+}
+function triggerDownload(csv, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download = filename; a.click();
+}
+
+// ── Admin panel ───────────────────────────────────────────────────────────────
+async function openAdmin() {
+  document.getElementById('adminPanel').classList.add('open');
+  document.getElementById('adminScriptUrl').value = getUrl();
+  await renderAdmin();
+}
+function closeAdmin() { document.getElementById('adminPanel').classList.remove('open'); }
+
+async function renderAdmin() {
+  const url = getUrl();
+  const linkRow = document.getElementById('sheetLinkRow');
+  if (!url) {
+    linkRow.innerHTML='<span style="color:var(--accent)">No script URL configured yet.</span>';
+    document.getElementById('adminStats').innerHTML='<div class="stat-box"><div class="stat-num">—</div><div class="stat-label">Not connected</div></div>';
+    document.getElementById('adminTableWrap').innerHTML='<p style="font-family:\'DM Mono\',monospace;font-size:0.78rem;color:var(--muted)">Configure Apps Script URL to connect.</p>';
+    return;
+  }
+  linkRow.innerHTML = `<span style="color:var(--muted);font-size:0.74rem">Connected: </span><a class="sheet-link" href="${url}" target="_blank">${url.slice(0,65)}…</a>`;
+  document.getElementById('adminStats').innerHTML='<div class="stat-box"><div class="stat-num">…</div><div class="stat-label">Loading</div></div>';
+  try {
+    const json = await (await fetch(url+'?action=counts')).json();
+    const c = json.counts||{};
+    const total = [1,2,3,4].reduce((s,t)=>s+(c[t]||0),0);
+    document.getElementById('adminStats').innerHTML=`
+      <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-label">Total</div></div>
+      ${[1,2,3,4].map(t=>`<div class="stat-box"><div class="stat-num">${c[t]||0}</div><div class="stat-label">${['Pairs','Mono','Dict','Phon'][t-1]}</div></div>`).join('')}`;
+    const wrap = document.getElementById('adminTableWrap');
+    if (total===0) { wrap.innerHTML='<p style="font-family:\'DM Mono\',monospace;font-size:0.78rem;color:var(--muted);padding:0.5rem 0">No contributions yet.</p>'; return; }
+    wrap.innerHTML = [1,2,3,4].map(t=>{
+      if (!(c[t]||0)) return '';
+      const info = TYPE_INFO[t];
+      return `<div class="admin-type-section">
+        <div class="admin-type-header">
+          <span class="type-badge ${info.color}">${info.label}</span>
+          <span style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--muted)">${c[t]} entries</span>
+          <code>${info.file}</code>
+          <button class="btn-csv" style="margin-left:auto;padding:0.35rem 0.85rem;font-size:0.67rem" onclick="downloadSheet(${t})">Download CSV ↓</button>
+        </div>
+        <p style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--muted)">Google Sheet tab: <strong>${SHEET_TABS[t]}</strong></p>
+      </div>`;
+    }).join('');
+  } catch {
+    document.getElementById('adminStats').innerHTML='<div class="stat-box"><div class="stat-num">!</div><div class="stat-label">Error</div></div>';
+    document.getElementById('adminTableWrap').innerHTML='<p style="font-size:0.78rem;color:var(--accent)">Could not reach Google Sheets. Check the script URL and that the deployment is set to "Anyone".</p>';
+  }
+}
+
+async function clearAllSheets() {
+  const url = getUrl(); if (!url) return;
+  if (!confirm('Clear ALL data from all 4 Google Sheets tabs? This cannot be undone.')) return;
+  showToast('Clearing…');
+  try {
+    for (let t=1;t<=4;t++) await fetch(url+'?action=clear&type='+t);
+    showToast('All sheets cleared'); loadCounts(); await renderAdmin();
+  } catch { showToast('Error clearing sheets',true); }
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────────────
+function showToast(msg, isError=false) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast'+(isError?' error':''); t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
